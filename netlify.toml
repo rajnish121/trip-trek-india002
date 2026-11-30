@@ -7,3 +7,6 @@
 
 [functions."reminders"]
   schedule = "0 4 * * *"
+
+[functions."keepalive"]
+  schedule = "0 2,14 * * *"
