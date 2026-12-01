@@ -38,7 +38,7 @@ label{font-weight:600;font-size:13px;display:block;margin:10px 0 5px}
 <div class="msg" id="msg"></div>
 <div id="app" class="hidden">
   <div class="stats" id="stats"></div>
-  <div class="tabs"><button class="on" data-t="b">Bookings</button><button data-t="r">Requests <span id="rc"></span></button><button data-t="s">Subscribers</button><button data-t="l">Payment links</button><button data-t="v">Reviews <span id="vc"></span></button></div>
+  <div class="tabs"><button class="on" data-t="b">Bookings</button><button data-t="r">Requests <span id="rc"></span></button><button data-t="s">Subscribers</button><button data-t="l">Payment links</button><button data-t="i">Itineraries</button><button data-t="v">Reviews <span id="vc"></span></button></div>
   <div class="bar" id="bar">
     <input id="q" placeholder="Search name, phone, email, trip…">
     <select id="fs"><option value="">All status</option><option>confirmed</option><option>pending</option><option>cancelled</option></select>
@@ -66,6 +66,10 @@ label{font-weight:600;font-size:13px;display:block;margin:10px 0 5px}
   <div id="lres" class="hidden" style="margin-top:14px;background:#E8F6EF;border-radius:10px;padding:12px"></div></div>
   <h3 style="margin:18px 0 8px">Recent links</h3>
   <div class="wrap"><table><thead><tr><th>Created</th><th>Customer</th><th>Trip</th><th>Price</th><th>Status</th><th></th></tr></thead><tbody id="lb"></tbody></table></div>
+</div>
+<div id="ip" class="hidden">
+  <p style="color:var(--grey);margin:0 0 10px">Download the PDF itinerary of any trip to share with a customer or the team.</p>
+  <div class="wrap"><table><thead><tr><th>Trip</th><th></th></tr></thead><tbody id="ib"></tbody></table></div>
 </div>
 <div id="vp" class="hidden">
   <p style="color:var(--grey);margin:0 0 10px">Reviews written by travellers who booked with us. Only <b>approved</b> reviews appear on the trip pages. You can fix typos in the text before approving.</p>
@@ -123,6 +127,7 @@ function drawRev(){var pend=RV.filter(function(r){return r.status==='pending'}).
     return'<tr data-id="'+r.id+'"><td>'+d+'</td><td>'+esc(T[r.trek]||r.trek)+'</td><td><input class="rvn" value="'+esc(r.display_name)+'" maxlength="40" style="width:130px"><br><small>'+esc(r.email)+'</small><br><span style="color:#F5A623">'+'★'.repeat(r.rating)+'</span><span style="color:#D5DBE5">'+'★'.repeat(5-r.rating)+'</span></td>'
     +'<td><textarea class="rvt" maxlength="1000" style="width:100%;min-width:240px;min-height:80px">'+esc(r.body)+'</textarea></td><td><span class="b '+(r.status==='approved'?'confirmed':r.status==='rejected'?'cancelled':'pending')+'">'+r.status+'</span></td>'
     +'<td style="white-space:nowrap"><button class="btn" data-v="approved">'+(r.status==='approved'?'Save':'Approve')+'</button> '+(r.status!=='rejected'?'<button class="btn alt" data-v="rejected">Reject</button> ':'')+'<button class="btn red" data-v="delete">Delete</button></td></tr>'}).join('')||'<tr><td colspan="6">No reviews yet. Travellers can write one from My Account after their trip date.</td></tr>'}
+function drawItin(){var k=Object.keys(T).sort(function(a,b){return String(T[a]).localeCompare(String(T[b]))});$('ib').innerHTML=k.map(function(t){return'<tr><td>'+esc(T[t])+'</td><td style="text-align:right"><a class="btn alt" style="text-decoration:none" href="/itineraries/'+encodeURIComponent(t)+'.pdf" download target="_blank" rel="noopener">Download itinerary</a></td></tr>'}).join('')||'<tr><td colspan="2">No trips loaded.</td></tr>'}
 async function loadRev(){var d=await api('reviews');RV=d.reviews||[];if(d.trips)T=d.trips;drawRev()}
 $('vb').onclick=async function(e){var b=e.target.closest('[data-v]');if(!b)return;var tr=b.closest('tr'),id=tr.dataset.id,v=b.dataset.v;
   if(v==='delete'&&!confirm('Delete this review for good?'))return;b.disabled=true;
@@ -139,7 +144,7 @@ $('lb').onclick=async function(e){var x=e.target.closest('[data-x]'),c=e.target.
   if(x){if(!confirm('Cancel this link?'))return;await api('cancel_link',{id:x.dataset.x});return loadLinks()}
   if(c){var u=c.dataset.c;try{await navigator.clipboard.writeText(u)}catch(_){}window.open('https://wa.me/91'+c.dataset.p+'?text='+encodeURIComponent('Hi '+c.dataset.n+', here is your Trip Trek India booking link: '+u),'_blank');say('Link copied.',1)}};
 function draw(){stats();
-  var L=tab==='l',V=tab==='v';$('lp').classList.toggle('hidden',!L);$('vp').classList.toggle('hidden',!V);$('mainwrap').classList.toggle('hidden',L||V);$('bar').classList.toggle('hidden',L||V);if(V){drawRev();return}if(L)return;
+  var L=tab==='l',V=tab==='v',I=tab==='i';$('lp').classList.toggle('hidden',!L);$('vp').classList.toggle('hidden',!V);$('ip').classList.toggle('hidden',!I);$('mainwrap').classList.toggle('hidden',L||V||I);$('bar').classList.toggle('hidden',L||V||I);if(I){drawItin();return}if(V){drawRev();return}if(L)return;
   $('bar').querySelectorAll('select').forEach(function(x){x.style.display=tab==='s'?'none':''});
   if(tab==='s'){$('th').innerHTML='<tr><th>Email</th><th>Name</th><th>Source</th><th>Joined</th><th>Status</th></tr>';
     var q=$('q').value.toLowerCase();$('tb').innerHTML=S.filter(function(s){return!q||(s.email+' '+(s.name||'')).toLowerCase().indexOf(q)>-1}).map(function(s){return'<tr><td>'+esc(s.email)+'</td><td>'+esc(s.name||'')+'</td><td>'+esc(s.source||'')+'</td><td>'+new Date(s.created_at).toLocaleDateString('en-IN')+'</td><td>'+(s.unsubscribed_at?'<span class="b cancelled">unsubscribed</span>':'<span class="b confirmed">active</span>')+'</td></tr>'}).join('')||'<tr><td colspan="5">No subscribers yet.</td></tr>';return}
@@ -151,7 +156,7 @@ function draw(){stats();
       r+='<tr class="det"><td colspan="7"><div class="g"><div><b>Contact</b><br>'+esc(b.email)+'<br>+91 '+esc(b.phone)+'<br><small>Order '+esc(b.razorpay_order_id)+'<br>Payment '+esc(b.razorpay_payment_id||'—')+'</small>'
       +(b.cancel_reason?'<p style="color:#B42318"><b>Customer request:</b><br>'+esc(b.cancel_reason)+'</p>':'')+'</div>'
       +'<div><label>Travel date</label><input type="date" id="dt" value="'+esc(b.travel_date||'')+'"><label>Internal notes</label><textarea id="nt">'+esc(b.admin_notes||'')+'</textarea></div></div>'
-      +'<div class="acts"><button class="btn" data-a="save">Save</button><a class="btn alt" target="_blank" href="'+wa+'" style="text-decoration:none">WhatsApp</a>'
+      +'<div class="acts"><button class="btn" data-a="save">Save</button><a class="btn alt" target="_blank" href="'+wa+'" style="text-decoration:none">WhatsApp</a><a class="btn alt" href="/itineraries/'+encodeURIComponent(b.trek)+'.pdf" download target="_blank" rel="noopener" style="text-decoration:none">Download itinerary</a>'
       +(b.status==='confirmed'?'<button class="btn alt" data-a="resend">Resend confirmation</button>':'')
       +(b.status==='confirmed'&&b.balance_due>0?'<button class="btn alt" data-a="offline">Mark balance received (cash/UPI)</button>':'')
       +(b.cancel_requested_at?'<button class="btn alt" data-a="clear">Clear request</button>':'')
