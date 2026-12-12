@@ -1,5 +1,5 @@
 // Team admin API. Every call must carry a Supabase login whose email is in ADMIN_EMAILS.
-const { json, sb, crypto, requireAdmin, sendConfirmationEmail, getInvoice, DATA, ADVANCE_PER_PERSON } = require('./_lib');
+const { json, sb, crypto, requireAdmin, sendConfirmationEmail, sendInvoiceEmail, getInvoice, DATA, ADVANCE_PER_PERSON } = require('./_lib');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'POST only' });
@@ -93,6 +93,14 @@ exports.handler = async (event) => {
       if (!b || b.status !== 'confirmed') return json(400, { error: 'Only confirmed bookings' });
       await sendConfirmationEmail(b);
       return json(200, { ok: true });
+    }
+    if (p.action === 'resend_invoice') {
+      const b = (await sb('bookings?id=eq.' + encodeURIComponent(p.id || '') + '&select=*'))[0];
+      if (!b || b.status !== 'confirmed') return json(400, { error: 'Invoices are only created for confirmed bookings' });
+      const r = await sendInvoiceEmail(b);
+      if (r.skipped) return json(400, { error: 'Email is not set up (RESEND_API_KEY missing)' });
+      if (!r.ok) return json(500, { error: 'Email could not be sent' });
+      return json(200, { ok: true, invoice_no: r.invoice });
     }
     if (p.action === 'invoice') {
       const b = (await sb('bookings?id=eq.' + encodeURIComponent(p.id || '') + '&select=*'))[0];

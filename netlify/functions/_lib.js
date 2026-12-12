@@ -156,6 +156,26 @@ async function sendConfirmationEmail(b) {
 }
 
 
+// Invoice-only email (admin "Resend invoice"): short message with the PDF attached.
+async function sendInvoiceEmail(b) {
+  if (!process.env.RESEND_API_KEY) return { skipped: true };
+  const inv = await getInvoice(b);
+  const from = process.env.EMAIL_FROM || 'Trip Trek India <bookings@triptrekindia.in>';
+  const html = wrapMail('Your invoice', `<p>Hi ${esc(b.name)},</p><p>Please find attached your tax invoice <b>${esc(inv.no)}</b> for <b>${esc(b.trek_name)}</b>.</p><p>Questions? Call +91 93109 65771 or reply to this email.</p>`);
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + env('RESEND_API_KEY'), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from, to: [b.email], bcc: process.env.EMAIL_BCC ? [process.env.EMAIL_BCC] : undefined,
+      subject: 'Invoice ' + inv.no + ' — ' + b.trek_name + ' | Trip Trek India',
+      html, attachments: [{ filename: inv.filename, content: inv.pdf.toString('base64') }],
+    }),
+  });
+  if (!res.ok) { console.error('Resend invoice error', res.status, await res.text()); return { ok: false }; }
+  try { await sb('bookings?id=eq.' + b.id, { method: 'PATCH', body: { invoice_sent_at: new Date().toISOString() }, prefer: 'return=minimal' }); } catch (e) { console.error('invoice_sent_at not saved', e); }
+  return { ok: true, invoice: inv.no };
+}
+
 // ---- Team notifications: Google Sheet row + internal email (both optional) ----
 async function appendToSheet(b) {
   if (!process.env.SHEET_WEBHOOK_URL) return;
@@ -294,7 +314,7 @@ async function confirmBooking(orderId, paymentId) {
 }
 
 module.exports = {
-  getInvoice,
+  getInvoice, sendInvoiceEmail,
   DATA, ADVANCE_PER_PERSON, env, json, sb, rzCreateOrder, verifyCheckoutSignature,
   timingSafeEqualHex, confirmBooking, sendConfirmationEmail, crypto,
   sendMail, wrapMail, esc, inr, teamList, getUser, requireAdmin, confirmBalance, departureError, peakAdd, MIN_LEAD_DAYS,

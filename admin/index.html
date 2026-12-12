@@ -157,7 +157,7 @@ function draw(){stats();
       +(b.cancel_reason?'<p style="color:#B42318"><b>Customer request:</b><br>'+esc(b.cancel_reason)+'</p>':'')+'</div>'
       +'<div><label>Travel date</label><input type="date" id="dt" value="'+esc(b.travel_date||'')+'"><label>Internal notes</label><textarea id="nt">'+esc(b.admin_notes||'')+'</textarea></div></div>'
       +'<div class="acts"><button class="btn" data-a="save">Save</button><a class="btn alt" target="_blank" href="'+wa+'" style="text-decoration:none">WhatsApp</a><a class="btn alt" href="/itineraries/'+encodeURIComponent(b.trek)+'.pdf" download target="_blank" rel="noopener" style="text-decoration:none">Download itinerary</a>'
-      +(b.status==='confirmed'?'<button class="btn alt" data-a="resend">Resend confirmation + invoice</button><button class="btn alt" data-a="invoice">Download invoice</button>':'')
+      +(b.status==='confirmed'?'<button class="btn alt" data-a="resend">Resend confirmation</button><button class="btn alt" data-a="invoice">Download invoice</button><button class="btn alt" data-a="resend_inv">Resend invoice</button>':'')
       +(b.status==='confirmed'&&b.balance_due>0?'<button class="btn alt" data-a="offline">Mark balance received (cash/UPI)</button>':'')
       +(b.cancel_requested_at?'<button class="btn alt" data-a="clear">Clear request</button>':'')
       +(b.status==='confirmed'?'<button class="btn red" data-a="cancel">Mark cancelled</button>':'')+(b.status==='cancelled'?'<button class="btn alt" data-a="restore">Restore</button>':'')+'</div></td></tr>'}
@@ -168,6 +168,7 @@ $('tb').onclick=async function(e){
   if(!btn)return;var b=B.filter(function(x){return x.id===open})[0];if(!b)return;var a=btn.dataset.a;btn.disabled=true;
   try{
     if(a==='save')await api('update',{id:b.id,fields:{admin_notes:$('nt').value,travel_date:$('dt').value||null}});
+    if(a==='resend_inv'){if(!confirm('Email the invoice to '+b.email+'?'))return btn.disabled=false;var ri=await api('resend_invoice',{id:b.id});say('Invoice '+ri.invoice_no+' emailed to '+b.email+'.',1);btn.disabled=false;await load();return}
     if(a==='resend'){await api('resend',{id:b.id});say('Sent confirmation with invoice.',1);btn.disabled=false;await load();return}
     if(a==='invoice'){var iv=await api('invoice',{id:b.id});var bin=atob(iv.pdf_base64),u8=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);var al=document.createElement('a');al.href=URL.createObjectURL(new Blob([u8],{type:'application/pdf'}));al.download=iv.filename;al.click();say('Invoice '+iv.invoice_no+' downloaded.',1);btn.disabled=false;await load();return}
     if(a==='offline'){if(!confirm('Record the full balance as received offline?'))return btn.disabled=false;await api('update',{id:b.id,fields:{balance_received_offline:true}})}
