@@ -1,0 +1,9 @@
+{
+  "name": "trip-trek-india",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Trip Trek India website and Netlify functions",
+  "dependencies": {
+    "pdf-lib": "^1.17.1"
+  }
+}

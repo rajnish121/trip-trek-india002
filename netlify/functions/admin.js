@@ -1,5 +1,5 @@
 // Team admin API. Every call must carry a Supabase login whose email is in ADMIN_EMAILS.
-const { json, sb, crypto, requireAdmin, sendConfirmationEmail, DATA, ADVANCE_PER_PERSON } = require('./_lib');
+const { json, sb, crypto, requireAdmin, sendConfirmationEmail, getInvoice, DATA, ADVANCE_PER_PERSON } = require('./_lib');
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return json(405, { error: 'POST only' });
@@ -35,7 +35,12 @@ exports.handler = async (event) => {
         }
       }
       if (!Object.keys(patch).length) return json(400, { error: 'Nothing to update' });
+      const before = patch.status === 'confirmed' ? (await sb('bookings?id=eq.' + id + '&select=status,invoice_sent_at'))[0] : null;
       const r = await sb('bookings?id=eq.' + id, { method: 'PATCH', body: patch });
+      // Confirmed from the admin portal and the customer has never been sent an invoice: create it and email it now.
+      if (before && before.status !== 'confirmed' && !before.invoice_sent_at && r && r[0]) {
+        try { await sendConfirmationEmail(r[0]); } catch (e) { console.error('auto invoice email failed', e); }
+      }
       return json(200, { booking: r && r[0] });
     }
     if (p.action === 'reviews') {
@@ -88,6 +93,12 @@ exports.handler = async (event) => {
       if (!b || b.status !== 'confirmed') return json(400, { error: 'Only confirmed bookings' });
       await sendConfirmationEmail(b);
       return json(200, { ok: true });
+    }
+    if (p.action === 'invoice') {
+      const b = (await sb('bookings?id=eq.' + encodeURIComponent(p.id || '') + '&select=*'))[0];
+      if (!b || b.status !== 'confirmed') return json(400, { error: 'Invoices are only created for confirmed bookings' });
+      const inv = await getInvoice(b);
+      return json(200, { invoice_no: inv.no, filename: inv.filename, pdf_base64: inv.pdf.toString('base64') });
     }
     return json(400, { error: 'Unknown action' });
   } catch (e) {
