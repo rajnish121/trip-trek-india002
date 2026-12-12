@@ -92,10 +92,28 @@ function verifyCheckoutSignature(orderId, paymentId, signature) {
 const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// ---- Invoice: number is assigned once per booking (atomic, in Supabase), then the PDF is built on demand ----
+const fyLabel = (d) => { const y = d.getUTCFullYear(), m = d.getUTCMonth(); const a = m >= 3 ? y : y - 1; return String(a).slice(2) + '-' + String(a + 1).slice(2); };
+async function getInvoice(b) {
+  const { buildInvoicePdf } = require('./_invoice');
+  const ist = new Date(Date.now() + 5.5 * 3600 * 1000);
+  let no = b.invoice_no, date = b.invoice_date;
+  if (!no) {
+    no = await sb('rpc/assign_invoice', { method: 'POST', body: { p_id: String(b.id), p_fy: fyLabel(ist) } });
+    const fresh = (await sb('bookings?id=eq.' + b.id + '&select=invoice_no,invoice_date'))[0] || {};
+    no = fresh.invoice_no || no; date = fresh.invoice_date;
+  }
+  if (!date) date = ist.toISOString().slice(0, 10);
+  const pdf = await buildInvoicePdf(b, { no, date });
+  return { no, date, pdf, filename: 'Invoice-' + String(no).replace(/\//g, '-') + '-TripTrekIndia.pdf' };
+}
+
 async function sendConfirmationEmail(b) {
   if (!process.env.RESEND_API_KEY) return { skipped: true };
   const from = process.env.EMAIL_FROM || 'Trip Trek India <bookings@triptrekindia.in>';
   const site = process.env.SITE_URL || 'https://triptrekindia.in';
+  let inv = null;
+  try { inv = await getInvoice(b); } catch (e) { console.error('invoice failed (confirmation email still sent)', e); }
   const html = `
 <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#13243C">
   <div style="background:#043C87;color:#fff;padding:20px 24px;border-radius:10px 10px 0 0">
@@ -114,6 +132,7 @@ async function sendConfirmationEmail(b) {
       <tr><td style="padding:8px 0;color:#5A6B80">Balance due at onboarding</td><td style="text-align:right"><b>${inr(b.balance_due)}</b></td></tr>
       <tr><td style="padding:8px 0;color:#5A6B80">Payment ID</td><td style="text-align:right">${esc(b.razorpay_payment_id)}</td></tr>
     </table>
+    ${inv ? `<p style="font-size:14px">Your tax invoice <b>${esc(inv.no)}</b> is attached to this email as a PDF.</p>` : ''}
     <p style="margin-top:20px"><a href="${site}/account/" style="background:#EF3006;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:700">View my booking</a></p>
     <p style="font-size:13px;color:#5A6B80">Log in with this email address (${esc(b.email)}) using a one-time code. We'll share the pre-departure checklist and reporting details closer to your date.</p>
     <p style="font-size:13px;color:#5A6B80">Questions? Call +91 93109 65771 or +91 88105 55416, or reply to this email.</p>
@@ -128,10 +147,12 @@ async function sendConfirmationEmail(b) {
       bcc: process.env.EMAIL_BCC ? [process.env.EMAIL_BCC] : undefined,
       subject: 'Booking confirmed — ' + b.trek_name + ' | Trip Trek India',
       html,
+      attachments: inv ? [{ filename: inv.filename, content: inv.pdf.toString('base64') }] : undefined,
     }),
   });
   if (!res.ok) console.error('Resend error', res.status, await res.text());
-  return { ok: res.ok };
+  if (res.ok && inv) { try { await sb('bookings?id=eq.' + b.id, { method: 'PATCH', body: { invoice_sent_at: new Date().toISOString() }, prefer: 'return=minimal' }); } catch (e) { console.error('invoice_sent_at not saved', e); } }
+  return { ok: res.ok, invoice: inv ? inv.no : null };
 }
 
 
@@ -273,6 +294,7 @@ async function confirmBooking(orderId, paymentId) {
 }
 
 module.exports = {
+  getInvoice,
   DATA, ADVANCE_PER_PERSON, env, json, sb, rzCreateOrder, verifyCheckoutSignature,
   timingSafeEqualHex, confirmBooking, sendConfirmationEmail, crypto,
   sendMail, wrapMail, esc, inr, teamList, getUser, requireAdmin, confirmBalance, departureError, peakAdd, MIN_LEAD_DAYS,

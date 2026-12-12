@@ -4,6 +4,7 @@
 
 [functions]
   node_bundler = "esbuild"
+  included_files = ["assets/logo.png"]
 
 [functions."reminders"]
   schedule = "0 4 * * *"
