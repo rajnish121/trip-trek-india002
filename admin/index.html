@@ -27,6 +27,19 @@ tr.row{cursor:pointer}tr.row:hover{background:#f8fafd}
 .det .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .msg{margin:10px 0;padding:10px 12px;border-radius:8px;background:#FDECEA;color:#B42318;display:none}.msg.ok{background:#E8F6EF;color:var(--green)}
 label{font-weight:600;font-size:13px;display:block;margin:10px 0 5px}
+.dh2{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}.dh2 h2{margin:0;color:var(--navy);font-size:20px}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;border-left:4px solid var(--blue)}.kp small{color:var(--grey);display:block;font-size:12px}.kp b{font-size:22px;color:var(--navy);display:block;margin-top:2px}.kp i{font-style:normal;font-size:12px;color:var(--grey)}.kp.o{border-left-color:var(--orange)}.kp.g{border-left-color:var(--green)}
+.sec{margin:18px 0 8px;color:var(--grey);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}.card h3{margin:0 0 10px;color:var(--navy);font-size:15px}
+.hb{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}.hb .nm{flex:0 0 36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb .bg{flex:1;height:8px;background:#edf1f7;border-radius:9px}.hb .bg i{display:block;height:100%;background:var(--blue);border-radius:9px}.hb .vl{flex:0 0 auto;font-weight:600;min-width:84px;text-align:right}
+.at{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.at:last-child{border:0}.at .dot{width:9px;height:9px;border-radius:50%;background:var(--orange);flex:0 0 9px}.at.w .dot{background:#E0A100}.at .t{flex:1}
+.dep{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}.dh{display:flex;align-items:center;gap:14px;padding:12px 14px;cursor:pointer;flex-wrap:wrap}.dh:hover{background:#f8fafd}
+.dd{width:54px;text-align:center;background:var(--navy);color:#fff;border-radius:10px;padding:6px 0;flex:0 0 54px}.dd b{display:block;font-size:20px;line-height:1.1}.dd small{font-size:11px;text-transform:uppercase;opacity:.85}.dep.nodate .dd{background:#B26A00}
+.di{flex:1;min-width:200px}.di b{font-size:15px;color:var(--navy)}.dn{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--grey)}.dn b{color:var(--ink);font-size:14px}.dn b.owed{color:var(--orange)}
+.rel{font-weight:700}.rel.soon{color:var(--orange)}.rel.ok{color:var(--green)}.rel.past{color:var(--grey)}
+.dep .acts{display:flex;flex-wrap:wrap;gap:8px}
+.mini{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}.mini:last-child{border:0}.mini .dd{width:42px;flex:0 0 42px;padding:3px 0}.mini .dd b{font-size:15px}.mini .dd small{font-size:9px}
 </style></head><body>
 <header><b>Trip Trek India · Team Admin</b><span><span id="who" style="opacity:.8;margin-right:10px"></span><button id="out" class="hidden">Log out</button></span></header>
 <main>
@@ -38,13 +51,23 @@ label{font-weight:600;font-size:13px;display:block;margin:10px 0 5px}
 <div class="msg" id="msg"></div>
 <div id="app" class="hidden">
   <div class="stats" id="stats"></div>
-  <div class="tabs"><button class="on" data-t="b">Bookings</button><button data-t="r">Requests <span id="rc"></span></button><button data-t="s">Subscribers</button><button data-t="l">Payment links</button><button data-t="i">Itineraries</button><button data-t="v">Reviews <span id="vc"></span></button></div>
+  <div class="tabs"><button class="on" data-t="d">Dashboard</button><button data-t="x">Departures</button><button data-t="b">Bookings</button><button data-t="r">Requests <span id="rc"></span></button><button data-t="s">Subscribers</button><button data-t="l">Payment links</button><button data-t="i">Itineraries</button><button data-t="v">Reviews <span id="vc"></span></button></div>
   <div class="bar" id="bar">
     <input id="q" placeholder="Search name, phone, email, trip…">
     <select id="fs"><option value="">All status</option><option>confirmed</option><option>pending</option><option>cancelled</option></select>
     <select id="ft"><option value="">All trips</option></select>
     <select id="fb"><option value="">Balance: any</option><option value="due">Balance due</option><option value="paid">Fully paid</option></select>
     <button class="btn alt" id="csv">Export CSV</button><button class="btn alt" id="ref">Refresh</button>
+  </div>
+  <div id="dp" class="hidden">
+    <div class="dh2"><h2>Dashboard</h2><span><label style="display:inline;margin-right:6px">Sales period</label><select id="dr"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All time</option></select> <button class="btn alt" data-rf>Refresh</button></span></div>
+    <div id="dc"></div>
+  </div>
+  <div id="xp" class="hidden">
+    <div class="dh2"><h2>Departures</h2><button class="btn alt" data-rf>Refresh</button></div>
+    <div class="bar" style="margin-top:0"><select id="xr"><option value="up">All upcoming</option><option value="7">Next 7 days</option><option value="30">Next 30 days</option><option value="past30">Past 30 days</option><option value="past">All past</option><option value="nodate">No travel date set</option></select><select id="xt"><option value="">All trips</option></select><input id="xq" placeholder="Search traveller, phone, email…"><button class="btn alt" id="xcsv">Export CSV</button></div>
+    <div class="kg" id="xs"></div>
+    <div id="xl"></div>
   </div>
   <div id="lp" class="hidden">
   <div class="card"><h3 style="margin:0 0 4px;color:var(--navy)">Create a payment link</h3><p style="margin:0 0 10px;color:var(--grey)">Pick a trip, set the price you agreed, and send the link to the customer.</p>
@@ -81,7 +104,7 @@ label{font-weight:600;font-size:13px;display:block;margin:10px 0 5px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (async function(){
-var $=function(i){return document.getElementById(i)},sb,B=[],S=[],T={},PR={},ADV=2000,LK=[],RV=[],tab='b',open=null;
+var $=function(i){return document.getElementById(i)},sb,B=[],S=[],T={},PR={},ADV=2000,LK=[],RV=[],tab='d',open=null;
 var inr=function(n){return '₹'+Number(n||0).toLocaleString('en-IN')};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 function say(t,ok){var m=$('msg');m.textContent=t||'';m.className='msg'+(ok?' ok':'');m.style.display=t?'block':'none'}
@@ -101,7 +124,7 @@ async function start(u){
   try{await load()}catch(e){$('app').classList.add('hidden');if(e.status===403)say('This email is not an authorised team member. Ask the owner to add it to ADMIN_EMAILS.');else say(e.message);return}
   $('app').classList.remove('hidden')}
 async function load(){var d=await api('bookings');B=d.bookings||[];T=d.trips||{};PR=d.prices||{};ADV=d.advance||2000;initLinkForm();
-  if($('ft').options.length<2)Object.keys(T).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=T[k];$('ft').appendChild(o)});
+  ['ft','xt'].forEach(function(id){if($(id).options.length<2)Object.keys(T).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=T[k];$(id).appendChild(o)})});
   if(tab==='s'){S=(await api('subscribers')).subscribers||[]}try{RV=(await api('reviews')).reviews||[];drawRevCount()}catch(_){}draw()}
 function stats(){var c=B.filter(function(b){return b.status==='confirmed'});
   var adv=0,bal=0,due=0,tr=0;c.forEach(function(b){adv+=b.advance_paid||0;bal+=b.balance_paid_amount||0;due+=b.balance_due||0;tr+=b.travellers||0});
@@ -143,8 +166,106 @@ $('lgo').onclick=async function(){var b=this;b.disabled=true;
 $('lb').onclick=async function(e){var x=e.target.closest('[data-x]'),c=e.target.closest('[data-c]');
   if(x){if(!confirm('Cancel this link?'))return;await api('cancel_link',{id:x.dataset.x});return loadLinks()}
   if(c){var u=c.dataset.c;try{await navigator.clipboard.writeText(u)}catch(_){}window.open('https://wa.me/91'+c.dataset.p+'?text='+encodeURIComponent('Hi '+c.dataset.n+', here is your Trip Trek India booking link: '+u),'_blank');say('Link copied.',1)}};
+/* ===== Dashboard & Departures (all computed in the browser from the bookings already loaded) ===== */
+var DR='30',XR='up',XT='',XQ='',xopen={},xinit=false;
+function pad(n){return('0'+n).slice(-2)}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function dd(s){return Math.round((new Date(String(s).slice(0,10)+'T00:00:00')-new Date(ymd(new Date())+'T00:00:00'))/864e5)}
+function fdt(s){return new Date(String(s).slice(0,10)+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})}
+function rel(n){return n===0?'Today':n===1?'Tomorrow':n===-1?'Yesterday':n>1?'in '+n+' days':Math.abs(n)+' days ago'}
+function relc(n){return n<0?'past':n<=7?'soon':'ok'}
+function paid(b){return(b.advance_paid||0)+(b.balance_paid_amount||0)}
+function owed(b){return Math.max(0,b.balance_due||0)}
+function conf(){return B.filter(function(b){return b.status==='confirmed'})}
+function sum(a,f){return a.reduce(function(s,b){return s+(Number(f(b))||0)},0)}
+function kfmt(n){return n>=100000?'₹'+(n/100000).toFixed(1).replace(/\.0$/,'')+'L':n>=1000?'₹'+Math.round(n/1000)+'k':'₹'+n}
+function ph10(b){return String(b.phone||'').slice(-10)}
+function bars(it,col,fmt){var mx=Math.max.apply(null,it.map(function(x){return x.v}).concat([1])),n=it.length,W=360,H=130,step=(W-20)/n,bw=step-14,s='<svg viewBox="0 0 '+W+' '+(H+34)+'" style="width:100%;height:auto" role="img">';
+  it.forEach(function(x,i){var h=x.v?Math.max(3,Math.round(x.v/mx*H*0.82)):2,xx=10+i*step+7,y=14+H-h;
+    s+='<rect x="'+xx+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="4" fill="'+col+'" opacity="'+(x.v?1:.3)+'"/>'+(x.v?'<text x="'+(xx+bw/2)+'" y="'+(y-4)+'" text-anchor="middle" font-size="10" font-weight="600" fill="#13243C">'+fmt(x.v)+'</text>':'')+'<text x="'+(xx+bw/2)+'" y="'+(H+30)+'" text-anchor="middle" font-size="10" fill="#5A6B80">'+x.l+'</text>'});
+  return s+'</svg>'}
+function groups(list){var m={},o=[];list.forEach(function(b){var d=b.travel_date?String(b.travel_date).slice(0,10):null,k=(d||'none')+'|'+b.trek;
+    if(!m[k]){m[k]={k:k,date:d,trek:b.trek,name:b.trek_name||T[b.trek]||b.trek,rows:[]};o.push(m[k])}m[k].rows.push(b)});
+  o.forEach(function(g){g.pax=0;g.col=0;g.due=0;g.sh={};g.rows.sort(function(a,b){return String(a.name).localeCompare(String(b.name))});
+    g.rows.forEach(function(b){var n=b.travellers||1,s=b.sharing||'—';g.pax+=n;g.col+=paid(b);g.due+=owed(b);g.sh[s]=(g.sh[s]||0)+n})});
+  return o}
+function byDate(a,b){if(!a.date)return 1;if(!b.date)return -1;return a.date<b.date?-1:a.date>b.date?1:String(a.name).localeCompare(String(b.name))}
+function dateChip(d){var x=new Date(d+'T00:00:00');return'<div class="dd"><b>'+x.getDate()+'</b><small>'+x.toLocaleDateString('en-IN',{month:'short'})+'</small></div>'}
+function goTab(t){document.querySelector('.tabs button[data-t="'+t+'"]').click()}
+function goBooking(id){tab='b';document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x.dataset.t==='b')});['q','fs','ft','fb'].forEach(function(i){$(i).value=''});open=id;draw();var r=document.querySelector('tr.row[data-id="'+id+'"]');if(r)r.scrollIntoView({block:'center'})}
+function dlCsv(fn,h,rows){var c=[h].concat(rows).map(function(r){return r.map(function(v){return'"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download=fn;a.click()}
+function drawDash(){var C=conf(),now=Date.now(),rg=parseInt(DR,10)||0,i;
+  var inR=C.filter(function(b){return!rg||now-new Date(b.confirmed_at||b.created_at)<=rg*864e5});
+  var cx=B.filter(function(b){return b.status==='cancelled'&&(!rg||now-new Date(b.confirmed_at||b.created_at)<=rg*864e5)}).length;
+  var rev=sum(inR,function(b){return b.total_amount}),col=sum(inR,paid),trv=sum(inR,function(b){return b.travellers});
+  var up=C.filter(function(b){return b.travel_date&&dd(b.travel_date)>=0}),soon=up.filter(function(b){return dd(b.travel_date)<=7}),
+    past=C.filter(function(b){return b.travel_date&&dd(b.travel_date)<0&&owed(b)>0}),nod=C.filter(function(b){return!b.travel_date}),
+    rq=B.filter(function(b){return b.cancel_requested_at}).length,pr=RV.filter(function(r){return r.status==='pending'}).length;
+  var ug=groups(up).sort(byDate),nx=ug[0],sg=groups(soon);
+  var kp=function(c,l,v,s){return'<div class="kp '+(c||'')+'"><small>'+l+'</small><b>'+v+'</b>'+(s?'<i>'+s+'</i>':'')+'</div>'};
+  var h='<div class="sec" style="margin-top:0">Sales · '+$('dr').options[$('dr').selectedIndex].text.toLowerCase()+'</div><div class="kg">'
+    +kp('','Confirmed bookings',inR.length,cx?cx+' cancelled':'')+kp('','Travellers',trv)+kp('g','Booking value',inr(rev),'total of confirmed trips')+kp('g','Collected',inr(col),'advance + balance received')
+    +kp('','Average booking',inR.length?inr(Math.round(rev/inR.length)):'—')+'</div>';
+  h+='<div class="sec">Right now</div><div class="kg">'
+    +kp('o','Balance to collect',inr(sum(C,owed)),'across all confirmed bookings')
+    +kp('o','Departing in 7 days',sg.length+' trip'+(sg.length===1?'':'s'),sum(soon,function(b){return b.travellers})+' travellers')
+    +kp('','Next departure',nx?new Date(nx.date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short'}):'—',nx?esc(nx.name)+' · '+rel(dd(nx.date)):'No upcoming dates')
+    +kp(rq?'o':'','Open cancel requests',rq)+'</div>';
+  var A=[];
+  var s7=soon.filter(function(b){return owed(b)>0});if(s7.length)A.push({w:0,t:'<b>'+s7.length+' booking'+(s7.length>1?'s':'')+'</b> leaving within 7 days still owe <b>'+inr(sum(s7,owed))+'</b>',go:'x',xr:'7'});
+  if(past.length)A.push({w:0,t:'<b>'+past.length+' past booking'+(past.length>1?'s show':' shows')+'</b> a balance of <b>'+inr(sum(past,owed))+'</b> still unpaid. Mark received if it was collected.',go:'x',xr:'past'});
+  if(nod.length)A.push({w:1,t:'<b>'+nod.length+' confirmed booking'+(nod.length>1?'s have':' has')+'</b> no travel date',go:'x',xr:'nodate'});
+  if(rq)A.push({w:0,t:'<b>'+rq+'</b> customer cancellation request'+(rq>1?'s':''),go:'r'});
+  if(pr)A.push({w:1,t:'<b>'+pr+'</b> review'+(pr>1?'s':'')+' waiting for approval',go:'v'});
+  if(B.some(function(b){return'invoice_sent_at'in b})){var ni=up.filter(function(b){return!b.invoice_sent_at});if(ni.length)A.push({w:1,t:'<b>'+ni.length+'</b> upcoming booking'+(ni.length>1?'s have':' has')+' no invoice emailed yet',go:'b'})}
+  h+='<div class="g2"><div class="card"><h3>Needs attention</h3>'+(A.length?A.map(function(a,i){return'<div class="at'+(a.w?' w':'')+'"><span class="dot"></span><span class="t">'+a.t+'</span><button class="btn alt" data-go="'+a.go+'"'+(a.xr?' data-xr="'+a.xr+'"':'')+'>View</button></div>'}).join(''):'<p style="color:var(--green);margin:0"><b>All clear.</b> Nothing needs follow-up right now.</p>')+'</div>';
+  h+='<div class="card"><h3>Next departures</h3>'+(ug.slice(0,5).map(function(g){var n=dd(g.date);return'<div class="mini" data-go="x" data-xr="up">'+dateChip(g.date)+'<span style="flex:1"><b>'+esc(g.name)+'</b><br><small style="color:var(--grey)">'+g.pax+' traveller'+(g.pax>1?'s':'')+' · <span class="rel '+relc(n)+'">'+rel(n)+'</span></small></span><span style="text-align:right;font-size:12px;color:var(--grey)">To collect<br><b style="color:'+(g.due?'var(--orange)':'var(--green)')+'">'+inr(g.due)+'</b></span></div>'}).join('')||'<p style="color:var(--grey);margin:0">No upcoming departures with a date.</p>')+'</div></div>';
+  var mo=[],dm=[],d0,nw=new Date();
+  for(i=5;i>=0;i--){d0=new Date(nw.getFullYear(),nw.getMonth()-i,1);mo.push({k:d0.getFullYear()+'-'+pad(d0.getMonth()+1),l:d0.toLocaleDateString('en-IN',{month:'short'}),v:0})}
+  for(i=0;i<6;i++){d0=new Date(nw.getFullYear(),nw.getMonth()+i,1);dm.push({k:d0.getFullYear()+'-'+pad(d0.getMonth()+1),l:d0.toLocaleDateString('en-IN',{month:'short'}),v:0})}
+  C.forEach(function(b){var k=ymd(new Date(b.confirmed_at||b.created_at)).slice(0,7);mo.forEach(function(m){if(m.k===k)m.v+=Number(b.total_amount)||0});
+    if(b.travel_date){var t=String(b.travel_date).slice(0,7);dm.forEach(function(m){if(m.k===t&&dd(b.travel_date)>=0)m.v+=b.travellers||0})}});
+  h+='<div class="g2"><div class="card"><h3>Booking value by month</h3>'+bars(mo,'#2A6BC5',kfmt)+'</div><div class="card"><h3>Travellers by departure month</h3>'+bars(dm,'#EF3006',function(v){return v})+'</div></div>';
+  var tm={};inR.forEach(function(b){var k=b.trek_name||T[b.trek]||b.trek,o=tm[k]||(tm[k]={n:k,b:0,p:0,r:0});o.b++;o.p+=b.travellers||0;o.r+=Number(b.total_amount)||0});
+  var tl=Object.keys(tm).map(function(k){return tm[k]}).sort(function(a,b){return b.r-a.r}).slice(0,8),tx=tl.length?(tl[0].r||1):1;
+  h+='<div class="card"><h3>Top trips · '+$('dr').options[$('dr').selectedIndex].text.toLowerCase()+'</h3>'+(tl.map(function(t){return'<div class="hb"><span class="nm" title="'+esc(t.n)+'">'+esc(t.n)+'</span><span class="bg"><i style="width:'+Math.max(3,Math.round(t.r/tx*100))+'%"></i></span><span class="vl">'+kfmt(t.r)+' <small style="color:var(--grey);font-weight:400">· '+t.b+' bk · '+t.p+' pax</small></span></div>'}).join('')||'<p style="color:var(--grey);margin:0">No confirmed bookings in this period.</p>')+'</div>';
+  $('dc').innerHTML=h}
+function depList(){var q=XQ.toLowerCase();return conf().filter(function(b){
+  if(XT&&b.trek!==XT)return false;if(q&&[b.name,b.phone,b.email,b.trek_name].join(' ').toLowerCase().indexOf(q)<0)return false;
+  var d=b.travel_date?dd(b.travel_date):null;if(XR==='nodate')return d===null;if(d===null)return XR==='up';
+  return XR==='up'?d>=0:XR==='7'?d<=7&&d>=0:XR==='30'?d<=30&&d>=0:XR==='past30'?d<0&&d>=-30:d<0})}
+function manifest(g){var L=[g.name+' — '+(g.date?fdt(g.date):'Date not set'),'Travellers: '+g.pax+' ('+g.rows.length+' booking'+(g.rows.length>1?'s':'')+')',''];
+  g.rows.forEach(function(b,i){L.push((i+1)+'. '+b.name+' ('+(b.travellers||1)+') — '+ph10(b)+' — '+(b.sharing||'—')+(owed(b)?' — Balance '+inr(owed(b)):' — Paid in full'))});return L.join('\n')}
+function depCard(g){var n=g.date?dd(g.date):null,op=!!xopen[g.k],sh=Object.keys(g.sh).map(function(k){return esc(k)+' ×'+g.sh[k]}).join(' · ');
+  var h='<div class="dep'+(g.date?'':' nodate')+'"><div class="dh" data-tg="'+esc(g.k)+'">'+(g.date?dateChip(g.date):'<div class="dd"><b>?</b><small>no date</small></div>')
+   +'<div class="di"><b>'+esc(g.name)+'</b><br><small>'+(g.date?fdt(g.date)+' · <span class="rel '+relc(n)+'">'+rel(n)+'</span>':'<span style="color:#B26A00">Travel date not set. Open the booking and add one.</span>')+'</small><br><small style="color:var(--grey)">'+sh+'</small></div>'
+   +'<div class="dn"><span><b>'+g.rows.length+'</b> booking'+(g.rows.length>1?'s':'')+'</span><span><b>'+g.pax+'</b> traveller'+(g.pax>1?'s':'')+'</span><span>Collected <b>'+inr(g.col)+'</b></span><span>To collect <b class="'+(g.due?'owed':'')+'">'+inr(g.due)+'</b></span></div><div style="color:var(--grey)">'+(op?'▲':'▼')+'</div></div>';
+  if(op){h+='<div class="wrap" style="border:0;border-top:1px solid var(--line);border-radius:0"><table style="min-width:760px"><thead><tr><th>#</th><th>Traveller</th><th>Contact</th><th>Sharing</th><th>Pax</th><th>Paid</th><th>Balance</th><th>Invoice</th><th></th></tr></thead><tbody>'
+    +g.rows.map(function(b,i){var p=ph10(b),m=g.date&&owed(b)?'https://wa.me/91'+p+'?text='+encodeURIComponent('Hi '+b.name+', this is Trip Trek India. Your '+g.name+' trip departs on '+fdt(g.date)+'. A balance of '+inr(owed(b))+' is pending, payable at onboarding. Please let us know if you have any questions.'):'';
+      return'<tr><td>'+(i+1)+'</td><td><b>'+esc(b.name)+'</b>'+(b.admin_notes?'<br><small style="color:var(--grey)">Note: '+esc(String(b.admin_notes).slice(0,80))+'</small>':'')+'</td><td><a href="tel:+91'+p+'">'+esc(p)+'</a><br><small><a target="_blank" rel="noopener" href="https://wa.me/91'+p+'">WhatsApp</a></small></td><td>'+esc(b.sharing||'—')+'</td><td>'+(b.travellers||1)+'</td><td>'+inr(paid(b))+'</td><td>'+(owed(b)?'<b style="color:var(--orange)">'+inr(owed(b))+'</b>':'<span class="b confirmed">paid</span>')+'</td><td>'+(b.invoice_no?esc(b.invoice_no)+(b.invoice_sent_at?' ✓':''):'—')+'</td><td style="white-space:nowrap"><button class="btn alt" data-ob="'+b.id+'">Open</button>'+(m?' <a class="btn alt" style="text-decoration:none" target="_blank" rel="noopener" href="'+m+'">Remind</a>':'')+'</td></tr>'}).join('')
+    +'</tbody></table></div><div class="acts" style="padding:10px 14px;margin:0"><button class="btn alt" data-cp="'+esc(g.k)+'">Copy passenger list</button><button class="btn alt" data-dl="'+esc(g.k)+'">Download CSV</button></div>'}
+  return h+'</div>'}
+function depGroups(){var G=groups(depList());G.sort(byDate);if(XR.indexOf('past')===0)G.sort(function(a,b){return byDate(b,a)});return G}
+function drawDep(){var L=depList(),G=depGroups();
+  if(!xinit&&G.length){xopen[G[0].k]=true;xinit=true}
+  var kp=function(c,l,v){return'<div class="kp '+c+'"><small>'+l+'</small><b>'+v+'</b></div>'};
+  $('xs').innerHTML=kp('','Departures',G.filter(function(g){return g.date}).length)+kp('','Bookings',L.length)+kp('','Travellers',sum(L,function(b){return b.travellers}))+kp('g','Collected',inr(sum(L,paid)))+kp('o','Balance to collect',inr(sum(L,owed)));
+  $('xl').innerHTML=G.map(depCard).join('')||'<div class="card" style="color:var(--grey)">No departures match these filters.</div>'}
+function depFind(k){return depGroups().filter(function(g){return g.k===k})[0]}
+$('xl').onclick=async function(e){var t;
+  if(t=e.target.closest('[data-ob]'))return goBooking(t.dataset.ob);
+  if(t=e.target.closest('[data-cp]')){var g=depFind(t.dataset.cp);if(!g)return;try{await navigator.clipboard.writeText(manifest(g))}catch(_){var ta=document.createElement('textarea');ta.value=manifest(g);document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}return say('Passenger list copied.',1)}
+  if(t=e.target.closest('[data-dl]')){var g2=depFind(t.dataset.dl);if(!g2)return;return dlCsv('tti-departure-'+(g2.date||'nodate')+'-'+g2.trek+'.csv',['name','phone','email','trip','travel_date','sharing','travellers','total','paid','balance_due'],g2.rows.map(function(b){return[b.name,ph10(b),b.email,b.trek_name,g2.date,b.sharing,b.travellers,b.total_amount,paid(b),owed(b)]}))}
+  if(e.target.closest('a'))return;
+  if(t=e.target.closest('[data-tg]')){xopen[t.dataset.tg]=!xopen[t.dataset.tg];drawDep()}};
+$('dc').onclick=function(e){var t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.xr){XR=t.dataset.xr;$('xr').value=XR}goTab(t.dataset.go)};
+document.addEventListener('click',function(e){if(e.target.closest('[data-rf]'))$('ref').onclick()});
+$('dr').oninput=function(){DR=$('dr').value;drawDash()};
+['xr','xt','xq'].forEach(function(i){$(i).oninput=function(){XR=$('xr').value;XT=$('xt').value;XQ=$('xq').value;drawDep()}});
+$('xcsv').onclick=function(){var rows=[];depGroups().forEach(function(g){g.rows.forEach(function(b){rows.push([g.date||'',b.trek_name,b.name,ph10(b),b.email,b.sharing,b.travellers,b.total_amount,paid(b),owed(b)])})});dlCsv('tti-departures.csv',['travel_date','trip','name','phone','email','sharing','travellers','total','paid','balance_due'],rows)};
 function draw(){stats();
-  var L=tab==='l',V=tab==='v',I=tab==='i';$('lp').classList.toggle('hidden',!L);$('vp').classList.toggle('hidden',!V);$('ip').classList.toggle('hidden',!I);$('mainwrap').classList.toggle('hidden',L||V||I);$('bar').classList.toggle('hidden',L||V||I);if(I){drawItin();return}if(V){drawRev();return}if(L)return;
+  var L=tab==='l',V=tab==='v',I=tab==='i',D=tab==='d',X=tab==='x',O=L||V||I||D||X;$('dp').classList.toggle('hidden',!D);$('xp').classList.toggle('hidden',!X);$('stats').classList.toggle('hidden',D||X);
+  $('lp').classList.toggle('hidden',!L);$('vp').classList.toggle('hidden',!V);$('ip').classList.toggle('hidden',!I);$('mainwrap').classList.toggle('hidden',O);$('bar').classList.toggle('hidden',O);if(D){drawDash();return}if(X){drawDep();return}if(I){drawItin();return}if(V){drawRev();return}if(L)return;
   $('bar').querySelectorAll('select').forEach(function(x){x.style.display=tab==='s'?'none':''});
   if(tab==='s'){$('th').innerHTML='<tr><th>Email</th><th>Name</th><th>Source</th><th>Joined</th><th>Status</th></tr>';
     var q=$('q').value.toLowerCase();$('tb').innerHTML=S.filter(function(s){return!q||(s.email+' '+(s.name||'')).toLowerCase().indexOf(q)>-1}).map(function(s){return'<tr><td>'+esc(s.email)+'</td><td>'+esc(s.name||'')+'</td><td>'+esc(s.source||'')+'</td><td>'+new Date(s.created_at).toLocaleDateString('en-IN')+'</td><td>'+(s.unsubscribed_at?'<span class="b cancelled">unsubscribed</span>':'<span class="b confirmed">active</span>')+'</td></tr>'}).join('')||'<tr><td colspan="5">No subscribers yet.</td></tr>';return}
@@ -157,7 +278,7 @@ function draw(){stats();
       +(b.cancel_reason?'<p style="color:#B42318"><b>Customer request:</b><br>'+esc(b.cancel_reason)+'</p>':'')+'</div>'
       +'<div><label>Travel date</label><input type="date" id="dt" value="'+esc(b.travel_date||'')+'"><label>Internal notes</label><textarea id="nt">'+esc(b.admin_notes||'')+'</textarea></div></div>'
       +'<div class="acts"><button class="btn" data-a="save">Save</button><a class="btn alt" target="_blank" href="'+wa+'" style="text-decoration:none">WhatsApp</a><a class="btn alt" href="/itineraries/'+encodeURIComponent(b.trek)+'.pdf" download target="_blank" rel="noopener" style="text-decoration:none">Download itinerary</a>'
-      +(b.status==='confirmed'?'<button class="btn alt" data-a="resend">Resend confirmation + invoice</button><button class="btn alt" data-a="invoice">Download invoice</button>':'')
+      +(b.status==='confirmed'?'<button class="btn alt" data-a="resend">Resend confirmation</button><button class="btn alt" data-a="invoice">Download invoice</button><button class="btn alt" data-a="resend_inv">Resend invoice</button>':'')
       +(b.status==='confirmed'&&b.balance_due>0?'<button class="btn alt" data-a="offline">Mark balance received (cash/UPI)</button>':'')
       +(b.cancel_requested_at?'<button class="btn alt" data-a="clear">Clear request</button>':'')
       +(b.status==='confirmed'?'<button class="btn red" data-a="cancel">Mark cancelled</button>':'')+(b.status==='cancelled'?'<button class="btn alt" data-a="restore">Restore</button>':'')+'</div></td></tr>'}
@@ -168,6 +289,7 @@ $('tb').onclick=async function(e){
   if(!btn)return;var b=B.filter(function(x){return x.id===open})[0];if(!b)return;var a=btn.dataset.a;btn.disabled=true;
   try{
     if(a==='save')await api('update',{id:b.id,fields:{admin_notes:$('nt').value,travel_date:$('dt').value||null}});
+    if(a==='resend_inv'){if(!confirm('Email the invoice to '+b.email+'?'))return btn.disabled=false;var ri=await api('resend_invoice',{id:b.id});say('Invoice '+ri.invoice_no+' emailed to '+b.email+'.',1);btn.disabled=false;await load();return}
     if(a==='resend'){await api('resend',{id:b.id});say('Sent confirmation with invoice.',1);btn.disabled=false;await load();return}
     if(a==='invoice'){var iv=await api('invoice',{id:b.id});var bin=atob(iv.pdf_base64),u8=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);var al=document.createElement('a');al.href=URL.createObjectURL(new Blob([u8],{type:'application/pdf'}));al.download=iv.filename;al.click();say('Invoice '+iv.invoice_no+' downloaded.',1);btn.disabled=false;await load();return}
     if(a==='offline'){if(!confirm('Record the full balance as received offline?'))return btn.disabled=false;await api('update',{id:b.id,fields:{balance_received_offline:true}})}

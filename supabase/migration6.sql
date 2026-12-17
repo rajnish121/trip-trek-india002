@@ -1,11 +1,11 @@
 -- Automatic invoices. Run once in Supabase -> SQL Editor (safe to run again).
 -- Adds invoice columns to bookings and a function that hands out the next invoice number atomically.
--- Numbers look like TTI/26-27/0413. Your last manual invoice was 0412, so the sequence starts at 413.
+-- Numbers look like TTI/26-27/0415. Manual invoices went up to 0414 (0413 Vishal / Ekta, 0414 Pratham Dwivedi), so the sequence starts at 415.
 alter table public.bookings add column if not exists invoice_no text;
 alter table public.bookings add column if not exists invoice_date date;
 alter table public.bookings add column if not exists invoice_sent_at timestamptz;
 
-create sequence if not exists public.tti_invoice_seq start 413;
+create sequence if not exists public.tti_invoice_seq start 415;
 
 create or replace function public.assign_invoice(p_id text, p_fy text) returns text
 language plpgsql security definer set search_path = public as $$
