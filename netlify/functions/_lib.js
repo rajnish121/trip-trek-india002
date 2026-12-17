@@ -108,7 +108,17 @@ async function getInvoice(b) {
   return { no, date, pdf, filename: 'Invoice-' + String(no).replace(/\//g, '-') + '-TripTrekIndia.pdf' };
 }
 
+// Customers who book are added to the mailing list (people who already unsubscribed stay unsubscribed).
+async function addSubscriber(b) {
+  try {
+    const email = String(b.email || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+    await sb('subscribers?on_conflict=email', { method: 'POST', body: { email, name: b.name || null, source: 'booking' }, prefer: 'resolution=ignore-duplicates,return=minimal' });
+  } catch (e) { console.error('addSubscriber failed', e); }
+}
+
 async function sendConfirmationEmail(b) {
+  await addSubscriber(b);
   if (!process.env.RESEND_API_KEY) return { skipped: true };
   const from = process.env.EMAIL_FROM || 'Trip Trek India <bookings@triptrekindia.in>';
   const site = process.env.SITE_URL || 'https://triptrekindia.in';
